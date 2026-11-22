@@ -4,10 +4,10 @@ import { requireUser } from "@/app/data/user/require-user";
 import arcjet, { fixedWindow } from "@/lib/arcjet";
 import { prisma } from "@/lib/db";
 import { env } from "@/lib/env";
-import { stripe } from "@/lib/stripe";
+import { txsure } from "@/lib/txsure";
 import { ApiResponse } from "@/lib/types";
 import { redirect } from "next/navigation";
-import Stripe from "stripe";
+import { TxsureError } from "@txsure/sdk";
 import { request } from "@arcjet/next";
 
 const aj = arcjet.withRule(
@@ -41,7 +41,6 @@ export const enrollInCourseA = async (
         title: true,
         price: true,
         slug: true,
-        stripePriceId: true,
       },
     });
     if (!course) {
@@ -50,33 +49,31 @@ export const enrollInCourseA = async (
         success: false,
       };
     }
-    let stripeCustomerId: string;
-    const userWithStripeCustomerId = await prisma.user.findUnique({
+    let txsureCustomerId: string;
+    const userWithTxsureCustomerId = await prisma.user.findUnique({
       where: { id: user.id },
       select: {
-        stripeCustomerId: true,
+        txsureCustomerId: true,
       },
     });
 
-    if (userWithStripeCustomerId?.stripeCustomerId) {
-      stripeCustomerId = userWithStripeCustomerId.stripeCustomerId;
+    if (userWithTxsureCustomerId?.txsureCustomerId) {
+      txsureCustomerId = userWithTxsureCustomerId.txsureCustomerId;
     } else {
-      const customer = await stripe.customers.create({
+      const customer = await txsure.customers.create({
         email: user.email,
         name: user.name,
-        metadata: {
-          userId: user.id,
-        },
+        externalId: user.id,
       });
 
-      stripeCustomerId = customer.id;
+      txsureCustomerId = customer.id;
 
       await prisma.user.update({
         where: {
           id: user.id,
         },
         data: {
-          stripeCustomerId: customer.id,
+          txsureCustomerId: customer.id,
         },
       });
     }
@@ -124,17 +121,12 @@ export const enrollInCourseA = async (
         });
       }
 
-      const checkoutSession = await stripe.checkout.sessions.create({
-        customer: stripeCustomerId,
-        line_items: [
-          {
-            price: course.stripePriceId,
-            quantity: 1,
-          },
-        ],
-        mode: "payment",
-        success_url: `${env.BETTER_AUTH_URL}/payment/success`,
-        cancel_url: `${env.BETTER_AUTH_URL}/payment/cancel`,
+      const checkoutSession = await txsure.checkout.sessions.create({
+        customer: txsureCustomerId,
+        amount: course.price.toFixed(2),
+        currency: "ETB",
+        successUrl: `${env.BETTER_AUTH_URL}/payment/success?session_id={CHECKOUT_SESSION_ID}`,
+        cancelUrl: `${env.BETTER_AUTH_URL}/payment/cancel`,
         metadata: {
           userId: user.id,
           courseId: course.id,
@@ -142,9 +134,17 @@ export const enrollInCourseA = async (
         },
       });
 
+      await tx.enrollment.update({
+        where: { id: enrollment.id },
+        data: {
+          txsurePaymentId: checkoutSession.id,
+          txsureReference: checkoutSession.reference,
+        },
+      });
+
       return {
         enrollment: enrollment,
-        checkoutUrl: checkoutSession.url,
+        checkoutUrl: checkoutSession.checkoutUrl,
       };
     });
 
@@ -154,10 +154,10 @@ export const enrollInCourseA = async (
 
     checkoutUrl = result.checkoutUrl as string;
   } catch (error) {
-    console.log(error);
-    if (error instanceof Stripe.errors.StripeError) {
+    console.error("Enrollment error:", error);
+    if (error instanceof TxsureError) {
       return {
-        message: "Payment failed. please try again later.",
+        message: "Payment initialization failed. Please try again later.",
         success: false,
       };
     }

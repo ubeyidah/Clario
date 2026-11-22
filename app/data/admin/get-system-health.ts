@@ -10,8 +10,9 @@ export interface SystemHealthReport {
     totalUsers: number;
     totalSessions: number;
   };
-  stripe: {
+  txsure: {
     configured: boolean;
+    baseUrl: string;
     currency: string;
     mode: string;
   };
@@ -59,9 +60,9 @@ export const getSystemHealth = async (): Promise<SystemHealthReport> => {
     dbStatus = "down";
   }
 
-  // 2. Stripe Check
-  const stripeConfigured = Boolean(
-    env.STRIPE_SECRET_KEY && !env.STRIPE_SECRET_KEY.includes("placeholder")
+  // 2. TxSure Check
+  const txsureConfigured = Boolean(
+    env.TXSURE_SECRET_KEY && !env.TXSURE_SECRET_KEY.includes("placeholder")
   );
 
   // 3. Storage Check
@@ -83,8 +84,9 @@ export const getSystemHealth = async (): Promise<SystemHealthReport> => {
       totalUsers,
       totalSessions,
     },
-    stripe: {
-      configured: stripeConfigured,
+    txsure: {
+      configured: txsureConfigured,
+      baseUrl: env.TXSURE_URL || "http://localhost:3000",
       currency: "ETB",
       mode: env.NODE_ENV === "production" ? "Live" : "Test / Development",
     },

@@ -48,6 +48,7 @@ jobs:
           AWS_ENDPOINT_URL_IAM: https://dummy.iam.amazonaws.com
           AWS_REGION: us-east-1
           NEXT_PUBLIC_S3_BUCKET_NAME_IMG: dummy-bucket
-          STRIPE_SECRET_KEY: sk_test_dummy
-          STRIPE_WEBHOOK_SECRET: whsec_dummy
+          TXSURE_SECRET_KEY: txs_test_dummy
+          TXSURE_URL: http://localhost:3000
+          TXSURE_WEBHOOK_SECRET: whsec_dummy
         run: pnpm build

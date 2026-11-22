@@ -126,6 +126,9 @@ importers:
       '@tiptap/starter-kit':
         specifier: ^3.32.1
         version: 3.32.1
+      '@txsure/sdk':
+        specifier: ^0.10.0
+        version: 0.10.0
       better-auth:
         specifier: ^1.4.5
         version: 1.4.5(next@16.4.3(@babel/core@7.28.5(supports-color@7.2.0))(@types/node@20.19.25)(react-dom@19.2.5(react@19.2.5))(react@19.2.5))(react-dom@19.2.5(react@19.2.5))(react@19.2.5)
@@ -192,9 +195,6 @@ importers:
       sonner:
         specifier: ^2.0.7
         version: 2.0.7(react-dom@19.2.5(react@19.2.5))(react@19.2.5)
-      stripe:
-        specifier: ^22.1.0
-        version: 22.1.0(@types/node@20.19.25)
       tailwind-merge:
         specifier: ^3.4.0
         version: 3.4.0
@@ -2736,6 +2736,9 @@ packages:
 
   '@ts-morph/common@0.27.0':
     resolution: {integrity: sha512-Wf29UqxWDpc+i61k3oIOzcUfQt79PIT9y/MWfAGlrkjg6lBC1hwDECLXPVJAhWjiGbfBCxZd65F/LIZF3+jeJQ==}
+
+  '@txsure/sdk@0.10.0':
+    resolution: {integrity: sha512-y7EYIlr41PwyZ1Un9WVZP+tkJHVQEbAJFhn8OsN6xo+XS1v+snJaieYc8ApdqEC4b1eVUaNIAA4jqSwByNnmgw==}
 
   '@tybys/wasm-util@0.10.1':
     resolution: {integrity: sha512-9tTaPJLSiejZKx+Bmog4uSubteqTvFrVrURwkmHixBo0G4seD0zUxp98E1DzUBJxLQ3NPwXrGKDiVjwx/DpPsg==}
@@ -5428,15 +5431,6 @@ packages:
     resolution: {integrity: sha512-6fPc+R4ihwqP6N/aIv2f1gMH8lOVtWQHoqC4yK6oSDVVocumAsfCqjkXnqiYMhmMwS/mEHLp7Vehlt3ql6lEig==}
     engines: {node: '>=8'}
 
-  stripe@22.1.0:
-    resolution: {integrity: sha512-w/xHyJGxXWnLPbNHG13sz/fae0MrFGC80Oz7YbICQymbfpqfEcsoG+6yG+9BWb81PWc4rrkeSO4wmTcmefmbLw==}
-    engines: {node: '>=18'}
-    peerDependencies:
-      '@types/node': '>=18'
-    peerDependenciesMeta:
-      '@types/node':
-        optional: true
-
   strnum@2.1.2:
     resolution: {integrity: sha512-l63NF9y/cLROq/yqKXSLtcMeeyOfnSQlfMSlzFt/K73oIaD8DGaQWd7Z34X9GPiKqP5rbSh84Hl4bOlLcjiSrQ==}
 
@@ -5808,6 +5802,9 @@ packages:
 
   zod@4.1.13:
     resolution: {integrity: sha512-AvvthqfqrAhNH9dnfmrfKzX5upOdjUVJYFqNSlkmGf64gRaTzlPwz99IHYnVs28qYAybvAlBV+H7pn0saFY4Ig==}
+
+  zod@4.6.7:
+    resolution: {integrity: sha512-g8W2D2kU6a8untc053fX1uVBKzM7yqAxW/3zwk83+6RyF2+SKOuV+c0wBDhUwzV1PaGapmZH+rmcUzPf+3CGwg==}
 
 snapshots:
 
@@ -8736,6 +8733,10 @@ snapshots:
       fast-glob: 3.3.3
       minimatch: 10.2.5
       path-browserify: 1.0.1
+
+  '@txsure/sdk@0.10.0':
+    dependencies:
+      zod: 4.6.7
 
   '@tybys/wasm-util@0.10.1':
     dependencies:
@@ -11712,10 +11713,6 @@ snapshots:
 
   strip-json-comments@3.1.1: {}
 
-  stripe@22.1.0(@types/node@20.19.25):
-    optionalDependencies:
-      '@types/node': 20.19.25
-
   strnum@2.1.2: {}
 
   style-to-js@1.1.21:
@@ -12114,3 +12111,5 @@ snapshots:
   zod@3.25.76: {}
 
   zod@4.1.13: {}
+
+  zod@4.6.7: {}

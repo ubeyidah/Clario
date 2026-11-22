@@ -18,9 +18,10 @@ export const env = isTest
       NEXT_PUBLIC_S3_BUCKET_NAME_IMG: "dummy-bucket",
       GOOGLE_CLIENT_ID: "dummy",
       GOOGLE_CLIENT_SECRET: "dummy",
-      STRIPE_SECRET_KEY: "sk_test_dummy",
+      TXSURE_SECRET_KEY: "txs_test_dummy",
+      TXSURE_URL: "http://localhost:3000",
+      TXSURE_WEBHOOK_SECRET: "whsec_dummy",
       BETTER_AUTH_URL: "https://dummy.com",
-      STRIPE_WEBHOOK_SECRET: "whsec_dummy",
     }
   : defineEnv({
       DATABASE_URL: z.url(),
@@ -39,7 +40,8 @@ export const env = isTest
       NEXT_PUBLIC_S3_BUCKET_NAME_IMG: z.string(),
       GOOGLE_CLIENT_ID: z.string().min(1),
       GOOGLE_CLIENT_SECRET: z.string().min(1),
-      STRIPE_SECRET_KEY: z.string().min(1),
+      TXSURE_SECRET_KEY: z.string().startsWith("txs_"),
+      TXSURE_URL: z.url().default("http://localhost:3000"),
+      TXSURE_WEBHOOK_SECRET: z.string().min(1),
       BETTER_AUTH_URL: z.url(),
-      STRIPE_WEBHOOK_SECRET: z.string().min(1),
     });

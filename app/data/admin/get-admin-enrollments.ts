@@ -56,7 +56,7 @@ export const getAdminEnrollments = async (
             name: true,
             email: true,
             image: true,
-            stripeCustomerId: true,
+            txsureCustomerId: true,
           },
         },
         course: {

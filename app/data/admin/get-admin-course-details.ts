@@ -15,8 +15,6 @@ export interface AdminCourseDetail {
   level: "Beginner" | "Intermediate" | "Advanced";
   category: string;
   status: "Draft" | "Published" | "Archived";
-  stripePriceId: string;
-  stripeProductId: string | null;
   createdAt: Date;
   updatedAt: Date;
   creator: {
@@ -182,8 +180,6 @@ export const getAdminCourseDetails = async (
     level: course.level,
     category: course.category,
     status: course.status,
-    stripePriceId: course.stripePriceId,
-    stripeProductId: course.stripeProductId,
     createdAt: course.createdAt,
     updatedAt: course.updatedAt,
     creator: {

@@ -26,13 +26,13 @@ export default function PaymentSuccess() {
             </div>
 
             <h1 className="text-2xl font-semibold tracking-tight text-green-600">
-              Payment Successful!
+              Payment Submitted!
             </h1>
 
             <p className="text-sm text-muted-foreground">
-              Your payment has been processed successfully.
+              Your payment proof has been submitted successfully.
               <br />
-              Your course enrollment is being confirmed.
+              Once verified by our team, your course enrollment will be unlocked immediately.
             </p>
 
             <Button asChild className="mt-2 gap-2">
