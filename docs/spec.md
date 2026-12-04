@@ -8,7 +8,7 @@ This specification outlines what is currently implemented, what is partially imp
 
 | Module | Feature | Status | Notes |
 |---|---|:---:|---|
-| **Auth** | Email OTP Login | ✅ Complete | Prints to terminal in dev; sends via Resend in prod. |
+| **Auth** | Email/Password Login & Sign-Up | ✅ Complete | Password credentials handled by Better Auth. |
 | **Auth** | OAuth (Google & GitHub) | 🟡 Configured | Placeholders in `.env`; Better Auth integration ready. |
 | **Auth** | Session Management | ✅ Complete | Better Auth with Prisma adapter; cookie-based. |
 | **Security** | Arcjet Bot Protection | ✅ Complete | Guarding course creation and checkout endpoints. |
@@ -123,7 +123,7 @@ However, **no `/dashboard` route exists**, and there is no interface for student
 ### 2.3 Route Middleware & Protection
 
 - `proxy.ts` is placed in the project root, but Next.js expects `middleware.ts`.
-- The matcher in `proxy.ts` currently covers `["/admin/:path*", "/sign-in", "/verify-request"]`.
+- The matcher in `proxy.ts` currently covers `/admin`, `/dashboard`, `/learn`, and `/profile` routes.
 - When the student portal is added, the matcher must also protect `["/dashboard/:path*", "/learn/:path*"]` to ensure unauthorized visitors are instantly redirected to `/sign-in`.
 
 ---

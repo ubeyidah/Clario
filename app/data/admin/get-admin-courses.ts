@@ -47,8 +47,6 @@ export const getAdminCourses = async (
       category: true,
       slug: true,
       status: true,
-      stripePriceId: true,
-      stripeProductId: true,
       userId: true,
       createdAt: true,
       _count: {

@@ -261,7 +261,7 @@ export function CourseDetailView({ course }: CourseDetailViewProps) {
             Enrolled Students ({course.enrolledStudents.length})
           </TabsTrigger>
           <TabsTrigger value="details" className="text-xs">
-            Technical Details & Stripe
+            Technical Details & TxSure
           </TabsTrigger>
         </TabsList>
 
@@ -443,19 +443,11 @@ export function CourseDetailView({ course }: CourseDetailViewProps) {
                 </div>
                 <div>
                   <span className="text-xs font-medium text-muted-foreground block">
-                    Stripe Price ID
+                    Payment Gateway
                   </span>
-                  <code className="text-xs bg-muted px-2 py-1 rounded">
-                    {course.stripePriceId || "Not connected"}
-                  </code>
-                </div>
-                <div>
-                  <span className="text-xs font-medium text-muted-foreground block">
-                    Stripe Product ID
+                  <span className="text-xs font-semibold text-emerald-600 dark:text-emerald-400">
+                    TxSure (ETB)
                   </span>
-                  <code className="text-xs bg-muted px-2 py-1 rounded">
-                    {course.stripeProductId || "Not connected"}
-                  </code>
                 </div>
                 <div>
                   <span className="text-xs font-medium text-muted-foreground block">

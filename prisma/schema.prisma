@@ -22,7 +22,7 @@ model User {
   enrollments    Enrollment[]
   lessonProgress LessonProgress[]
 
-  stripeCustomerId String? @unique
+  txsureCustomerId String? @unique
 
   role       String?
   banned     Boolean?  @default(false)
@@ -95,9 +95,7 @@ model Course {
 
   category         String
   shortDescription String
-  slug             String  @unique
-  stripePriceId    String  @unique
-  stripeProductId  String? @unique
+  slug             String @unique
 
   status CourseStatus @default(Draft)
 
@@ -175,18 +173,55 @@ model Enrollment {
   amount Float
   status EnrollmentStatus @default(PENDING)
 
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-  course    Course   @relation(fields: [courseId], references: [id], onDelete: Cascade)
-  courseId  String
-  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  userId    String
+  txsurePaymentId String? @unique
+  txsureReference String?
+  bankCode        String?
+  transactionRef  String?
+  receiptUrl      String?
+
+  createdAt       DateTime                   @default(now())
+  updatedAt       DateTime                   @updatedAt
+  course          Course                     @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  courseId        String
+  user            User                       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId          String
+  paymentAttempts EnrollmentPaymentAttempt[]
 
   @@unique([userId, courseId])
+}
+
+model EnrollmentPaymentAttempt {
+  id              String                         @id @default(cuid())
+  enrollmentId    String
+  enrollment      Enrollment                     @relation(fields: [enrollmentId], references: [id], onDelete: Cascade)
+  amount          Float
+  status          EnrollmentPaymentAttemptStatus @default(CREATING)
+  txsurePaymentId String?                        @unique
+  txsureReference String?
+  bankCode        String?
+  transactionRef  String?
+  receiptUrl      String?
+  failureCode     String?
+  failureReason   String?
+  createdAt       DateTime                       @default(now())
+  updatedAt       DateTime                       @updatedAt
+
+  @@index([enrollmentId, createdAt])
 }
 
 enum EnrollmentStatus {
   PENDING
   ACTIVE
   CANCELED
+}
+
+enum EnrollmentPaymentAttemptStatus {
+  CREATING
+  AWAITING_PAYMENT
+  SUBMITTED
+  APPROVED
+  REJECTED
+  CANCELED
+  EXPIRED
+  FAILED
 }

@@ -12,13 +12,18 @@ const MobileMenu = () => {
   return (
     <div className="md:hidden">
       <Dialog>
-        <DialogTrigger asChild>
-          <Button variant="outline" size="icon" className="rounded-xl md:hidden">
+        <DialogTrigger asChild aria-controls="mobile-navigation-dialog">
+          <Button
+            variant="outline"
+            size="icon"
+            className="rounded-xl md:hidden"
+            aria-label="Open navigation menu"
+          >
             <Menu />
           </Button>
         </DialogTrigger>
-        <DialogContent className="top-44 pt-12">
-          <DialogTitle></DialogTitle>
+        <DialogContent id="mobile-navigation-dialog" className="top-44 pt-12">
+          <DialogTitle className="sr-only">Navigation menu</DialogTitle>
           <NavLinks className="flex-col" />
           <UserProfile />
         </DialogContent>

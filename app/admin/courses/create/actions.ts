@@ -3,7 +3,6 @@
 import { requireAdmin } from "@/app/data/admin/require-admin";
 import arcjet, { detectBot, fixedWindow } from "@/lib/arcjet";
 import { prisma } from "@/lib/db";
-import { stripe } from "@/lib/stripe";
 import { ApiResponse, CourseSchema } from "@/lib/types";
 import { courseSchema } from "@/lib/zod-validation";
 import { request } from "@arcjet/next";
@@ -58,21 +57,10 @@ export const createCourseA = async (
       };
     }
 
-    const stripeCourse = await stripe.products.create({
-      name: data.title,
-      description: data.shortDescription,
-      default_price_data: {
-        currency: "etb",
-        unit_amount: Math.round(data.price * 100),
-      },
-    });
-
     await prisma.course.create({
       data: {
         ...data,
         userId: session?.user.id as string,
-        stripePriceId: stripeCourse.default_price as string,
-        stripeProductId: stripeCourse.id,
       },
     });
     return {

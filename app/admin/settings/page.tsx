@@ -84,33 +84,39 @@ async function SettingsContent() {
           </CardContent>
         </Card>
 
-        {/* Stripe Gateway */}
+        {/* TxSure Gateway */}
         <Card>
           <CardHeader className="flex flex-row items-center justify-between pb-2 border-b">
             <CardTitle className="text-sm font-semibold flex items-center gap-2">
               <IconCreditCard className="size-4 text-emerald-500" />
-              Stripe Payments
+              TxSure Payments
             </CardTitle>
             <Badge
               variant="outline"
-              className="bg-emerald-500/10 text-emerald-600 border-emerald-500/20"
+              className={
+                health.txsure.configured
+                  ? "bg-emerald-500/10 text-emerald-600 border-emerald-500/20"
+                  : "bg-amber-500/10 text-amber-600 border-amber-500/20"
+              }
             >
               <IconCheck className="size-3 mr-1" />
-              Configured
+              {health.txsure.configured ? "Configured" : "Dev Simulation"}
             </Badge>
           </CardHeader>
           <CardContent className="pt-3 space-y-2 text-xs">
             <div className="flex justify-between">
-              <span className="text-muted-foreground">Operating Mode:</span>
-              <span className="font-medium">{health.stripe.mode}</span>
+              <span className="text-muted-foreground">Endpoint:</span>
+              <span className="font-mono font-medium truncate max-w-[160px]">
+                {health.txsure.baseUrl}
+              </span>
             </div>
             <div className="flex justify-between">
               <span className="text-muted-foreground">Billing Currency:</span>
-              <span className="font-mono font-medium">{health.stripe.currency}</span>
+              <span className="font-mono font-medium">{health.txsure.currency}</span>
             </div>
             <div className="flex justify-between">
               <span className="text-muted-foreground">Webhook Target:</span>
-              <span className="font-mono text-muted-foreground">/api/webhook/stripe</span>
+              <span className="font-mono text-muted-foreground">/api/webhook/txsure</span>
             </div>
           </CardContent>
         </Card>

@@ -56,7 +56,7 @@ export const getAdminEnrollments = async (
             name: true,
             email: true,
             image: true,
-            stripeCustomerId: true,
+            txsureCustomerId: true,
           },
         },
         course: {
@@ -67,6 +67,19 @@ export const getAdminEnrollments = async (
             category: true,
             fileKey: true,
             price: true,
+          },
+        },
+        paymentAttempts: {
+          orderBy: { createdAt: "desc" },
+          select: {
+            id: true,
+            amount: true,
+            status: true,
+            txsurePaymentId: true,
+            txsureReference: true,
+            failureCode: true,
+            failureReason: true,
+            createdAt: true,
           },
         },
       },
