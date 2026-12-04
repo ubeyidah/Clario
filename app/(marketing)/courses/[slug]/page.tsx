@@ -20,6 +20,7 @@ import { HugeiconsIcon } from '@hugeicons/react';
 import { CheckmarkBadge01Icon, ArrowUpDownIcon, LockKeyIcon } from '@hugeicons/core-free-icons';
 import Image from "next/image";
 import { Suspense } from "react";
+import type { JSONContent } from "@tiptap/react";
 import CourseDetailSkeleton from "./_components/course-detail-skeleton";
 import { isCourseBought } from "@/app/data/user/user-is-enrolled";
 import EnrollmentButton from "./_components/enrollment-button";
@@ -38,6 +39,33 @@ const CourseDetail = async ({ params }: { params: Promise<Params> }) => {
 };
 
 const features = ["Full-time Access", "Access on Mobile and Desktop"];
+
+function parseCourseDescription(description: string): JSONContent {
+  try {
+    const parsed: unknown = JSON.parse(description);
+    if (
+      typeof parsed === "object" &&
+      parsed !== null &&
+      "type" in parsed &&
+      parsed.type === "doc"
+    ) {
+      return parsed as JSONContent;
+    }
+  } catch {
+    // Older courses store the description as plain text.
+  }
+
+  return {
+    type: "doc",
+    content: [
+      {
+        type: "paragraph",
+        content: [{ type: "text", text: description }],
+      },
+    ],
+  };
+}
+
 async function RenderCourseDetail({ slug }: { slug: string }) {
   const course = await getCourseBySlug(slug);
   const isEnrolled = await isCourseBought(course.id);
@@ -90,7 +118,7 @@ async function RenderCourseDetail({ slug }: { slug: string }) {
             Course Description
           </h2>
           <div className="prose prose-sm sm:prose dark:prose-invert">
-            <RenderEditor json={JSON.parse(course.description)} />
+            <RenderEditor json={parseCourseDescription(course.description)} />
           </div>
         </div>
 

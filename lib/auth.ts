@@ -3,8 +3,7 @@ import { betterAuth } from "better-auth";
 import { env } from "./env";
 import { prismaAdapter } from "better-auth/adapters/prisma";
 import { prisma } from "./db";
-import { admin, emailOTP } from "better-auth/plugins"
-import { sendOtpEmail } from "./resend";
+import { admin } from "better-auth/plugins";
 
 export const auth = betterAuth({
   database: prismaAdapter(prisma, {
@@ -23,12 +22,5 @@ export const auth = betterAuth({
       clientSecret: env.GOOGLE_CLIENT_SECRET,
     },
   },
-  plugins: [
-    emailOTP({
-      async sendVerificationOTP({ email, otp }) {
-        await sendOtpEmail(email, otp)
-      },
-    }),
-    admin()
-  ]
+  plugins: [admin()],
 });

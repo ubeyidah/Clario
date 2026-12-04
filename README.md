@@ -49,12 +49,15 @@ cp .env.example .env
 # Database
 pnpm db:generate
 pnpm db:migrate
+pnpm db:seed
 
 # Run
 pnpm dev
 ```
 
 Visit [http://localhost:3000](http://localhost:3000)
+
+`pnpm db:seed` adds local sample courses, lessons, enrollments, and progress. It only runs against a local database and is safe to rerun. On first run, it prints generated sign-in credentials for a local admin and student account; save them before closing the terminal.
 
 ## License
 

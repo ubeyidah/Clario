@@ -183,7 +183,7 @@ async function SettingsContent() {
             </div>
             <div className="flex justify-between">
               <span className="text-muted-foreground">Features:</span>
-              <span>OTP Auth & Admin Emails</span>
+              <span>Admin Emails</span>
             </div>
           </CardContent>
         </Card>
