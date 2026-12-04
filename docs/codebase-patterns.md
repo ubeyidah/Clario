@@ -11,8 +11,7 @@ The repository adheres strictly to Next.js App Router idioms combined with clean
 ```
 ├── app/
 │   ├── (auth)/                  # Route group for auth flows (clean URLs)
-│   │   ├── sign-in/
-│   │   └── verify-request/
+│   │   └── sign-in/
 │   ├── (marketing)/             # Route group for public catalog & marketing
 │   │   ├── about/
 │   │   └── courses/

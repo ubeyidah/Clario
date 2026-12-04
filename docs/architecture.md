@@ -6,7 +6,7 @@ Clario is a modern, full-stack Learning Management System (LMS) built with **Nex
 
 The platform is designed around a multi-tier learning platform model:
 - **Public/Marketing Tier**: Course discovery, course overview with rich syllabus, and student checkout.
-- **Authentication & Security Tier**: Passwordless Email OTP & OAuth via Better Auth, secured with Arcjet bot detection and rate limiting.
+- **Authentication & Security Tier**: Email/password authentication and OAuth via Better Auth, secured with Arcjet bot detection and rate limiting.
 - **Administrative Tier**: Course authoring (drag-and-drop curriculum builder, Tiptap rich text editor, S3 direct media uploads) and user management (session inspection, revocation, data export).
 - **Commerce Tier**: Stripe Checkout integration with webhook-driven enrollment activation.
 - **Student Tier (Under Construction)**: Student learning dashboard, video lesson player, curriculum navigation, and lesson completion tracking.
@@ -23,13 +23,13 @@ The platform is designed around a multi-tier learning platform model:
 | **Styling** | Tailwind CSS | `4.1.18` + Radix UI | Utility-first styling with shadcn/ui components |
 | **Icons** | Hugeicons & Tabler | `@hugeicons/react`, `@tabler/icons-react` | Unified icon system |
 | **Database & ORM** | PostgreSQL + Prisma | Prisma `7.0.0` | Relational database modeling and type-safe queries |
-| **Authentication** | Better Auth | `1.4.10` | Email OTP, Google/GitHub OAuth, Admin plugin |
+| **Authentication** | Better Auth | `1.4.10` | Email/password, Google/GitHub OAuth, Admin plugin |
 | **Media Storage** | Tigris / AWS S3 SDK | `@aws-sdk/client-s3`, `@aws-sdk/s3-request-presigner` | Presigned URL direct uploads for thumbnails & videos |
 | **Payments** | Stripe SDK | `20.3.0` | Stripe Checkout & webhook event processing |
 | **Rich Text** | Tiptap | `3.32.1` | JSON-based rich text editor for course descriptions |
 | **Curriculum DND** | `@hello-pangea/dnd` | `18.0.1` | Drag-and-drop chapter and lesson reordering |
 | **Security & Abuse** | Arcjet | `1.0.0-beta.15` | Bot protection, rate limiting, attack mitigation |
-| **Email Delivery** | Resend | `4.1.2` | Transactional emails (dev OTP logging + production delivery) |
+| **Email Delivery** | Resend | `4.1.2` | Transactional admin emails |
 | **Notifications** | Sonner | `2.0.7` | Modern toast notifications |
 
 ---
@@ -42,7 +42,7 @@ flowchart TB
         UI_Public["Public Catalog & Landing"]
         UI_Admin["Admin Management Dashboard"]
         UI_Student["Student Dashboard & Player (Target)"]
-        UI_Auth["Sign-In & OTP Verification"]
+        UI_Auth["Email/Password Sign-In & Sign-Up"]
     end
 
     subgraph Edge_Security["Edge & Security Layer"]

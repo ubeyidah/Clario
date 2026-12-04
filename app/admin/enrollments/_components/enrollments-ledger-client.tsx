@@ -87,6 +87,8 @@ export function EnrollmentsLedgerClient({
       "Category",
       "Amount (ETB)",
       "Status",
+      "Payment Attempts",
+      "Latest Attempt Status",
       "Enrolled Date",
     ];
 
@@ -103,6 +105,8 @@ export function EnrollmentsLedgerClient({
       e.course.category,
       e.amount,
       e.status,
+      e.paymentAttempts.length,
+      e.paymentAttempts[0]?.status || "",
       new Date(e.createdAt).toISOString(),
     ]);
 
@@ -271,7 +275,7 @@ export function EnrollmentsLedgerClient({
                   <TableHead>Category</TableHead>
                   <TableHead>Amount</TableHead>
                   <TableHead>Status</TableHead>
-                  <TableHead>Transaction ID</TableHead>
+                  <TableHead>Payment History</TableHead>
                   <TableHead className="text-right">Date</TableHead>
                 </TableRow>
               </TableHeader>
@@ -332,9 +336,48 @@ export function EnrollmentsLedgerClient({
                       <TableCell>{getStatusBadge(enr.status)}</TableCell>
 
                       <TableCell>
-                        <code className="text-xs bg-muted px-1.5 py-0.5 rounded font-mono text-muted-foreground">
-                          {enr.id.slice(0, 10)}...
-                        </code>
+                        {enr.paymentAttempts.length === 0 ? (
+                          <span className="text-xs text-muted-foreground">
+                            No attempts
+                          </span>
+                        ) : (
+                          <details className="text-xs">
+                            <summary className="cursor-pointer font-medium">
+                              {enr.paymentAttempts.length} attempt
+                              {enr.paymentAttempts.length === 1 ? "" : "s"}
+                              <span className="text-muted-foreground">
+                                {" "}
+                                · {enr.paymentAttempts[0].status.replaceAll("_", " ")}
+                              </span>
+                            </summary>
+                            <ul className="mt-2 space-y-1.5 text-muted-foreground">
+                              {enr.paymentAttempts.map((attempt) => (
+                                <li key={attempt.id}>
+                                  <span className="font-medium text-foreground">
+                                    {attempt.status.replaceAll("_", " ")}
+                                  </span>
+                                  <span> · {formatETB(attempt.amount)}</span>
+                                  {(attempt.txsureReference ||
+                                    attempt.txsurePaymentId) && (
+                                    <span>
+                                      {" "}· {attempt.txsureReference ||
+                                        attempt.txsurePaymentId}
+                                    </span>
+                                  )}
+                                  {attempt.failureCode && (
+                                    <span> · {attempt.failureCode}</span>
+                                  )}
+                                  <span>
+                                    {" "}· {timeAgo(new Date(attempt.createdAt))}
+                                  </span>
+                                  {attempt.failureReason && (
+                                    <p>{attempt.failureReason}</p>
+                                  )}
+                                </li>
+                              ))}
+                            </ul>
+                          </details>
+                        )}
                       </TableCell>
 
                       <TableCell className="text-right text-xs text-muted-foreground whitespace-nowrap">

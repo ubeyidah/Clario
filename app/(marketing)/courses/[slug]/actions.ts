@@ -7,7 +7,7 @@ import { env } from "@/lib/env";
 import { txsure } from "@/lib/txsure";
 import { ApiResponse } from "@/lib/types";
 import { redirect } from "next/navigation";
-import { TxsureError } from "@txsure/sdk";
+import { TxsureError, type CheckoutSession } from "@txsure/sdk";
 import { request } from "@arcjet/next";
 
 const aj = arcjet.withRule(
@@ -49,36 +49,7 @@ export const enrollInCourseA = async (
         success: false,
       };
     }
-    let txsureCustomerId: string;
-    const userWithTxsureCustomerId = await prisma.user.findUnique({
-      where: { id: user.id },
-      select: {
-        txsureCustomerId: true,
-      },
-    });
-
-    if (userWithTxsureCustomerId?.txsureCustomerId) {
-      txsureCustomerId = userWithTxsureCustomerId.txsureCustomerId;
-    } else {
-      const customer = await txsure.customers.create({
-        email: user.email,
-        name: user.name,
-        externalId: user.id,
-      });
-
-      txsureCustomerId = customer.id;
-
-      await prisma.user.update({
-        where: {
-          id: user.id,
-        },
-        data: {
-          txsureCustomerId: customer.id,
-        },
-      });
-    }
-
-    const result = await prisma.$transaction(async (tx) => {
+    const preparation = await prisma.$transaction(async (tx) => {
       const existingEnrollment = await tx.enrollment.findUnique({
         where: {
           userId_courseId: {
@@ -93,35 +64,74 @@ export const enrollInCourseA = async (
       });
 
       if (existingEnrollment?.status === "ACTIVE") {
-        return {
-          success: true,
-          message: "You are already enrolled in this course.",
-        };
+        return { kind: "already-enrolled" as const };
       }
 
-      let enrollment;
-      if (existingEnrollment) {
-        enrollment = await tx.enrollment.update({
-          where: {
-            id: existingEnrollment.id,
-          },
-          data: {
-            amount: course.price,
-            status: "PENDING",
-          },
-        });
+      const enrollment = existingEnrollment
+        ? await tx.enrollment.update({
+            where: {
+              id: existingEnrollment.id,
+            },
+            data: {
+              amount: course.price,
+              status: "PENDING",
+            },
+          })
+        : await tx.enrollment.create({
+            data: {
+              userId: user.id,
+              courseId: course.id,
+              amount: course.price,
+              status: "PENDING",
+            },
+          });
+
+      const paymentAttempt = await tx.enrollmentPaymentAttempt.create({
+        data: {
+          enrollmentId: enrollment.id,
+          amount: course.price,
+        },
+      });
+
+      return {
+        kind: "ready" as const,
+        enrollmentId: enrollment.id,
+        paymentAttemptId: paymentAttempt.id,
+      };
+    });
+
+    if (preparation.kind === "already-enrolled") {
+      return {
+        success: true,
+        message: "You are already enrolled in this course.",
+      };
+    }
+
+    let txsureCustomerId: string;
+    let checkoutSession: CheckoutSession;
+    try {
+      const userWithTxsureCustomerId = await prisma.user.findUnique({
+        where: { id: user.id },
+        select: { txsureCustomerId: true },
+      });
+
+      if (userWithTxsureCustomerId?.txsureCustomerId) {
+        txsureCustomerId = userWithTxsureCustomerId.txsureCustomerId;
       } else {
-        enrollment = await tx.enrollment.create({
-          data: {
-            userId: user.id,
-            courseId: course.id,
-            amount: course.price,
-            status: "PENDING",
-          },
+        const customer = await txsure.customers.create({
+          email: user.email,
+          name: user.name,
+          externalId: user.id,
+        });
+
+        txsureCustomerId = customer.id;
+        await prisma.user.update({
+          where: { id: user.id },
+          data: { txsureCustomerId: customer.id },
         });
       }
 
-      const checkoutSession = await txsure.checkout.sessions.create({
+      checkoutSession = await txsure.checkout.sessions.create({
         customer: txsureCustomerId,
         amount: course.price.toFixed(2),
         currency: "ETB",
@@ -130,34 +140,62 @@ export const enrollInCourseA = async (
         metadata: {
           userId: user.id,
           courseId: course.id,
-          enrollmentId: enrollment.id,
+          enrollmentId: preparation.enrollmentId,
+          paymentAttemptId: preparation.paymentAttemptId,
         },
       });
+    } catch (error) {
+      try {
+        await prisma.enrollmentPaymentAttempt.update({
+          where: { id: preparation.paymentAttemptId },
+          data: {
+            status: "FAILED",
+            failureCode:
+              error instanceof TxsureError
+                ? error.code
+                : "CHECKOUT_SESSION_ERROR",
+            failureReason: "Could not create a TxSure checkout session.",
+          },
+        });
+      } catch (recordError) {
+        console.error(
+          "Failed to record TxSure payment attempt failure:",
+          recordError,
+        );
+      }
+      throw error;
+    }
 
+    await prisma.$transaction(async (tx) => {
+      await tx.enrollmentPaymentAttempt.updateMany({
+        where: {
+          id: preparation.paymentAttemptId,
+          status: "CREATING",
+        },
+        data: {
+          status: "AWAITING_PAYMENT",
+          txsurePaymentId: checkoutSession.id,
+          txsureReference: checkoutSession.reference,
+        },
+      });
       await tx.enrollment.update({
-        where: { id: enrollment.id },
+        where: { id: preparation.enrollmentId },
         data: {
           txsurePaymentId: checkoutSession.id,
           txsureReference: checkoutSession.reference,
         },
       });
-
-      return {
-        enrollment: enrollment,
-        checkoutUrl: checkoutSession.checkoutUrl,
-      };
     });
 
-    if ('success' in result && 'message' in result) {
-      return result as ApiResponse;
-    }
-
-    checkoutUrl = result.checkoutUrl as string;
+    checkoutUrl = checkoutSession.checkoutUrl;
   } catch (error) {
     console.error("Enrollment error:", error);
     if (error instanceof TxsureError) {
       return {
-        message: "Payment initialization failed. Please try again later.",
+        message:
+          error.code === "NETWORK_ERROR"
+            ? "We couldn't reach the payment service. Please try again in a moment."
+            : "Payment initialization failed. Please try again later.",
         success: false,
       };
     }

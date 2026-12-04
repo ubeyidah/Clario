@@ -41,7 +41,7 @@ export const env = isTest
       GOOGLE_CLIENT_ID: z.string().min(1),
       GOOGLE_CLIENT_SECRET: z.string().min(1),
       TXSURE_SECRET_KEY: z.string().startsWith("txs_"),
-      TXSURE_URL: z.url().default("http://localhost:3000"),
+      TXSURE_URL: z.url(),
       TXSURE_WEBHOOK_SECRET: z.string().min(1),
       BETTER_AUTH_URL: z.url(),
     });

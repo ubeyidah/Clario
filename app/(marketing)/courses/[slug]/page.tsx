@@ -41,7 +41,9 @@ const features = ["Full-time Access", "Access on Mobile and Desktop"];
 async function RenderCourseDetail({ slug }: { slug: string }) {
   const course = await getCourseBySlug(slug);
   const isEnrolled = await isCourseBought(course.id);
-  const thumbnailUrl = `https://clario.t3.storage.dev/${course.fileKey}`;
+  const thumbnailUrl = course.fileKey
+    ? `https://clario.t3.storage.dev/${course.fileKey}`
+    : "/default-course-thumbnail.png";
   const totalLessons = course.chapters.reduce(
     (acc, chapter) => acc + chapter.lessons.length,
     0,
